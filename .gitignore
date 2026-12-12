@@ -1,0 +1,12 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+installer/output/
+TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+__pycache__/
+*.pyc

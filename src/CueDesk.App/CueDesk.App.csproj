@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CueDesk.App</RootNamespace>
+    <AssemblyName>CueDesk</AssemblyName>
+    <ApplicationIcon>..\..\assets\branding\cuedesk.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Company>CueDesk</Company>
+    <Product>CueDesk</Product>
+    <AssemblyTitle>CueDesk — Your desktop speaking assistant.</AssemblyTitle>
+    <Description>CueDesk: Intelligent desktop teleprompter with Private Screen Mode.</Description>
+    <Copyright>Copyright © 2026 CueDesk</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CueDesk.Core\CueDesk.Core.csproj" />
+    <ProjectReference Include="..\CueDesk.Platform\CueDesk.Platform.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\branding\cuedesk-256.png" Link="Assets\cuedesk-256.png" />
+    <Resource Include="..\..\assets\branding\cuedesk-logo.png" Link="Assets\cuedesk-logo.png" />
+    <Resource Include="..\..\assets\branding\cuedesk-tray-48.png" Link="Assets\cuedesk-tray-48.png" />
+    <Resource Include="..\..\assets\branding\cuedesk.ico" Link="Assets\cuedesk.ico" />
+    <Resource Include="..\..\assets\branding\cuedesk-tray.ico" Link="Assets\cuedesk-tray.ico" />
+  </ItemGroup>
+
+</Project>

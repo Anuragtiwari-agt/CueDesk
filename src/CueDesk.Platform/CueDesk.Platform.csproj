@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CueDesk.Platform</RootNamespace>
+    <AssemblyName>CueDesk.Platform</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>CueDesk</Product>
+    <Description>Windows native interop, screen-capture exclusion, multi-monitor, tray, and shortcut services.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CueDesk.Core\CueDesk.Core.csproj" />
+  </ItemGroup>
+
+</Project>

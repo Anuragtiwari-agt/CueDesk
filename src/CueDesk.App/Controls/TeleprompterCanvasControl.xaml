@@ -1,0 +1,146 @@
+<UserControl x:Class="CueDesk.App.Controls.TeleprompterCanvasControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True">
+    <Border x:Name="FrameBorder"
+            ClipToBounds="True"
+            CornerRadius="16"
+            BorderThickness="1">
+        <Grid>
+            <!-- Optional Background Image Layer -->
+            <Image x:Name="BackgroundImageLayer"
+                   Stretch="UniformToFill"
+                   Visibility="Collapsed"
+                   IsHitTestVisible="False" />
+
+            <!-- Background Fill Overlay (Solid / Gradient / Transparent / Image Dimmer) -->
+            <Border x:Name="BackgroundFillLayer"
+                    IsHitTestVisible="False" />
+
+            <!-- Current Line Highlight Band (Reading Assistance) -->
+            <Border x:Name="CurrentLineHighlightBand"
+                    Height="42"
+                    VerticalAlignment="Top"
+                    Margin="14,0,14,0"
+                    CornerRadius="8"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False" />
+
+            <!-- Subtle Reading Guide Line -->
+            <Border x:Name="ReadingGuideBand"
+                    Height="2"
+                    VerticalAlignment="Top"
+                    Margin="16,0,16,0"
+                    Opacity="0.28"
+                    IsHitTestVisible="False" />
+
+            <ScrollViewer x:Name="Scroller"
+                          VerticalScrollBarVisibility="Hidden"
+                          HorizontalScrollBarVisibility="Disabled"
+                          CanContentScroll="False"
+                          Focusable="False"
+                          PreviewMouseWheel="Scroller_PreviewMouseWheel">
+                <StackPanel x:Name="BlocksPanel"
+                            HorizontalAlignment="Center"
+                            Margin="28,48,28,180" />
+            </ScrollViewer>
+
+            <!-- Reading Focus Area Vignette Mask (Top & Bottom) -->
+            <Border x:Name="TopFocusMask"
+                    Height="72"
+                    VerticalAlignment="Top"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False" />
+            <Border x:Name="BottomFocusMask"
+                    Height="88"
+                    VerticalAlignment="Bottom"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False" />
+
+            <!-- Reading Assistance HUD (Current Section + Remaining Time + Progress Bar) -->
+            <Grid x:Name="AssistanceHud"
+                  VerticalAlignment="Bottom"
+                  Margin="14,0,14,8"
+                  IsHitTestVisible="False">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="4" />
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,5">
+                    <Border x:Name="SectionHudBadge"
+                            Background="#8812151C"
+                            CornerRadius="5"
+                            Padding="7,2"
+                            Visibility="Collapsed"
+                            DockPanel.Dock="Left">
+                        <TextBlock x:Name="CurrentSectionText"
+                                   Text=""
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#38BDF8" />
+                    </Border>
+                    <Border x:Name="RemainingTimeBadge"
+                            Background="#8812151C"
+                            CornerRadius="5"
+                            Padding="7,2"
+                            Visibility="Collapsed"
+                            HorizontalAlignment="Right">
+                        <TextBlock x:Name="RemainingTimeText"
+                                   Text="0m 00s left"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="#CBD5E1" />
+                    </Border>
+                </DockPanel>
+                <Border x:Name="ProgressTrack"
+                        Grid.Row="1"
+                        Height="3"
+                        CornerRadius="2"
+                        Background="#33FFFFFF"
+                        Visibility="Collapsed">
+                    <Border x:Name="ProgressFill"
+                            Height="3"
+                            Width="0"
+                            HorizontalAlignment="Left"
+                            CornerRadius="2"
+                            Background="#38BDF8" />
+                </Border>
+            </Grid>
+
+            <!-- Countdown Overlay -->
+            <Border x:Name="CountdownOverlay"
+                    Visibility="Collapsed"
+                    Background="#AA0D0F14"
+                    IsHitTestVisible="False">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="STARTING IN"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#94A3B8"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,6" />
+                    <TextBlock x:Name="CountdownDigitsText"
+                               Text="3"
+                               FontSize="64"
+                               FontWeight="Bold"
+                               Foreground="#38BDF8"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <!-- Empty Script Prompt -->
+            <TextBlock x:Name="EmptyPlaceholder"
+                       Text="Start typing in My Scripts or select a sample script to preview."
+                       FontSize="15"
+                       Foreground="#64748B"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="28"
+                       Visibility="Collapsed"
+                       IsHitTestVisible="False" />
+        </Grid>
+    </Border>
+</UserControl>

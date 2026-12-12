@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CueDesk.Core/CueDesk.Core.csproj" />
+    <Project Path="src/CueDesk.Platform/CueDesk.Platform.csproj" />
+    <Project Path="src/CueDesk.App/CueDesk.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CueDesk.Tests/CueDesk.Tests.csproj" />
+  </Folder>
+</Solution>

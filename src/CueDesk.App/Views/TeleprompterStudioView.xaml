@@ -1,0 +1,506 @@
+<UserControl x:Class="CueDesk.App.Views.TeleprompterStudioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:CueDesk.App.Controls"
+             xmlns:conv="clr-namespace:CueDesk.App.Converters">
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <conv:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+    </UserControl.Resources>
+
+    <Grid Margin="18,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP STUDIO BAR -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="14,10" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Studio Title & Basic/Advanced Mode Switch -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Teleprompter Studio" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <Border Background="{DynamicResource BgCanvasBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Basic"
+                                         IsChecked="{Binding IsStudioBasicMode}"
+                                         Style="{StaticResource NavItemStyle}"
+                                         Padding="10,4"
+                                         FontSize="12"
+                                         Margin="0" />
+                            <RadioButton Content="Advanced"
+                                         IsChecked="{Binding IsStudioAdvancedMode}"
+                                         Style="{StaticResource NavItemStyle}"
+                                         Padding="10,4"
+                                         FontSize="12"
+                                         Margin="0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Status & Unsaved Draft Badge -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border Visibility="{Binding HasUnsavedStudioChanges, Converter={StaticResource BoolToVis}}"
+                            Background="#3B2A12"
+                            BorderBrush="#F59E0B"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="8,3"
+                            Margin="0,0,10,0">
+                        <TextBlock Text="● Unsaved Draft" FontSize="11.5" FontWeight="SemiBold" Foreground="#FBBF24" />
+                    </Border>
+                    <TextBlock Text="{Binding StudioStatusText}"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Studio Actions -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Discard" Command="{Binding DiscardStudioChangesCommand}" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,0" ToolTip="Discard draft edits and revert to active teleprompter config" />
+                    <Button Content="Reset" Command="{Binding ResetStudioCommand}" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,0" ToolTip="Reset draft to factory teleprompter defaults" />
+                    <Button Content="Save as Preset" Click="SaveAsPreset_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" FontSize="12" Margin="0,0,5,0" />
+                    <Button Content="Save as Theme" Click="SaveAsCustomTheme_Click" Style="{StaticResource SecondaryButtonStyle}" Padding="10,6" FontSize="12" Margin="0,0,8,0" />
+                    <Button Content="APPLY TO TELEPROMPTER"
+                            Command="{Binding ApplyToTeleprompterCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Padding="14,7"
+                            FontSize="12.5" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 3-PANEL STUDIO WORKSPACE -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="360" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANEL: Customization Categories & Presets Quick List -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="CATEGORIES"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               Margin="8,2,0,8" />
+
+                    <StackPanel Grid.Row="1">
+                        <RadioButton Content="Typography" IsChecked="{Binding IsTypographyCategory}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Background" IsChecked="{Binding IsBackgroundCategory}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Window" IsChecked="{Binding IsWindowCategory}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Reading Layout" IsChecked="{Binding IsLayoutCategory}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Scrolling" IsChecked="{Binding IsScrollingCategory}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Reading Assistance" IsChecked="{Binding IsAssistanceCategory}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Presets &amp; Themes" IsChecked="{Binding IsPresetsCategory}" Style="{StaticResource NavItemStyle}" />
+                    </StackPanel>
+
+                    <Border Grid.Row="2"
+                            Background="{DynamicResource BgSurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Quick Preset Switch" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                            <ComboBox x:Name="QuickPresetCombo"
+                                      ItemsSource="{Binding TeleprompterPresets}"
+                                      SelectedItem="{Binding SelectedPreset}"
+                                      DisplayMemberPath="Name"
+                                      SelectionChanged="QuickPresetCombo_SelectionChanged" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- CENTER PANEL: Interactive Real-Time Teleprompter Preview -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Preview Header: Sample Script Selector & Live Dimensions -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Sample:" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox x:Name="SampleScriptCombo" Width="210" SelectionChanged="SampleScriptCombo_SelectionChanged">
+                                <ComboBoxItem Content="Active Selected Script" IsSelected="True" Tag="active" />
+                                <ComboBoxItem Content="Sample: Daily Stand-up" Tag="standup" />
+                                <ComboBoxItem Content="Sample: Client Presentation" Tag="client" />
+                                <ComboBoxItem Content="Sample: Technical Deep Dive" Tag="tech" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,0">
+                                <TextBlock x:Name="LiveDimensionBadge" Text="780 × 360 px" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" />
+                            </Border>
+                            <Button Content="Open Floating ▶" Command="{Binding QuickStartCommand}" Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" FontSize="12" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- Simulated Desktop Backdrop + Live Scaled Teleprompter Viewport -->
+                    <Border Grid.Row="1"
+                            Background="#090B10"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            ClipToBounds="True"
+                            Padding="18">
+                        <Grid>
+                            <!-- Subtle desktop grid pattern so transparency & blur intent are clearly visible -->
+                            <TextBlock Text="DESKTOP WORKSPACE SIMULATION — TRANSPARENT &amp; BLUR TEST AREA"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#243044"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Top"
+                                       Margin="0,2,0,0" />
+                            <Border x:Name="PreviewShadowWrapper"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    MaxWidth="640"
+                                    MaxHeight="430">
+                                <Border.Effect>
+                                    <DropShadowEffect x:Name="PreviewShadowEffect" BlurRadius="22" ShadowDepth="4" Opacity="0.48" Color="#000000" />
+                                </Border.Effect>
+                                <controls:TeleprompterCanvasControl x:Name="StudioCanvas" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Live Scrolling Test Transport Bar -->
+                    <DockPanel Grid.Row="2" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Button Content="⏮" ToolTip="Previous Section" Click="PrevSection_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,4,0" />
+                            <Button x:Name="StudioPlayBtn" Content="▶ Live Scroll" Click="PlayPause_Click" Style="{StaticResource PrimaryButtonStyle}" Padding="12,5" FontSize="12" Margin="0,0,4,0" />
+                            <Button Content="↺ Reset" Click="ResetPreview_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,4,0" />
+                            <Button Content="⏭" ToolTip="Next Section" Click="NextSection_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,6,0" />
+                            <Button Content="Test Speed" Click="TestReadingSpeed_Click" Style="{StaticResource ToolChipButtonStyle}" ToolTip="Runs live automatic scrolling at your configured speed &amp; WPM" />
+                        </StackPanel>
+                        <TextBlock x:Name="SpeedReadoutText"
+                                   Text="42 px/s · 135 WPM"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT PANEL: Detailed Configuration Controls -->
+            <Border Grid.Column="4" Style="{StaticResource CardBorderStyle}" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+
+                        <!-- BASIC MODE PANEL -->
+                        <StackPanel Visibility="{Binding IsStudioBasicMode, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Basic Quick Controls" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,4" />
+                            <TextBlock Text="Switch to Advanced mode at the top for full typography, layout, easing, and reading assistance controls."
+                                       FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                            <TextBlock Text="{Binding StudioAppearance.FontSize, StringFormat=Font Size: {0:0} pt}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="12" Maximum="84" Value="{Binding StudioAppearance.FontSize}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,12" ToolTip="Adjust teleprompter text size" />
+
+                            <TextBlock Text="Font Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.TextColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,12" />
+
+                            <TextBlock Text="Background Mode" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding BackgroundModeOptions}" SelectedItem="{Binding StudioAppearance.BackgroundMode}" SelectionChanged="DraftChanged_Combo" Margin="0,0,0,10" />
+
+                            <TextBlock Text="Background Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.BackgroundColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,12" />
+
+                            <TextBlock Text="{Binding StudioAppearance.BackgroundOpacity, StringFormat=Background Opacity: {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="0.05" Maximum="1.0" TickFrequency="0.05" Value="{Binding StudioAppearance.BackgroundOpacity}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,12" />
+
+                            <TextBlock Text="{Binding StudioScrolling.ScrollSpeed, StringFormat=Scrolling Speed: {0:0} px/s}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="8" Maximum="260" Value="{Binding StudioScrolling.ScrollSpeed}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,12" />
+
+                            <TextBlock Text="Window Size Preset" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding SizePresetOptions}" SelectedItem="{Binding StudioWindowLayout.SizePreset}" SelectionChanged="SizePreset_SelectionChanged" Margin="0,0,0,10" />
+
+                            <TextBlock Text="{Binding StudioWindowLayout.WindowWidth, StringFormat=Window Width: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="320" Maximum="1920" Value="{Binding StudioWindowLayout.WindowWidth}" ValueChanged="WindowSizeSlider_Changed" Margin="0,4,0,10" />
+
+                            <TextBlock Text="{Binding StudioWindowLayout.WindowHeight, StringFormat=Window Height: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="160" Maximum="1080" Value="{Binding StudioWindowLayout.WindowHeight}" ValueChanged="WindowSizeSlider_Changed" />
+                        </StackPanel>
+
+                        <!-- ADVANCED MODE PANELS -->
+                        <StackPanel Visibility="{Binding IsStudioAdvancedMode, Converter={StaticResource BoolToVis}}">
+
+                            <!-- A. TYPOGRAPHY -->
+                            <StackPanel Visibility="{Binding IsTypographyCategory, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Typography" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Font Family (Installed Windows Fonts)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding FontFamilyOptions}" SelectedItem="{Binding StudioAppearance.FontFamily}" SelectionChanged="DraftChanged_Combo" Margin="0,0,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.FontSize, StringFormat=Font Size: {0:0} pt}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="12" Maximum="84" Value="{Binding StudioAppearance.FontSize}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Font Weight" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding FontWeightOptions}" SelectedItem="{Binding StudioAppearance.FontWeight}" SelectionChanged="DraftChanged_Combo" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Alignment" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}" SelectedItem="{Binding StudioAppearance.TextAlignment}" SelectionChanged="DraftChanged_Combo" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <CheckBox Content="Bold" IsChecked="{Binding StudioAppearance.IsBold}" Click="DraftChanged_Click" Margin="0,0,18,0" />
+                                    <CheckBox Content="Italic" IsChecked="{Binding StudioAppearance.IsItalic}" Click="DraftChanged_Click" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding StudioAppearance.LetterSpacing, StringFormat=Letter Spacing: {0:0.0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="8" TickFrequency="0.5" Value="{Binding StudioAppearance.LetterSpacing}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" ToolTip="Adds breathing room between characters for high-speed scanning" />
+
+                                <TextBlock Text="{Binding StudioAppearance.LineSpacing, StringFormat=Line Height: {0:0.00}×}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="1.0" Maximum="2.6" SmallChange="0.05" Value="{Binding StudioAppearance.LineSpacing}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.ParagraphSpacing, StringFormat=Paragraph Spacing: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="64" Value="{Binding StudioAppearance.ParagraphSpacing}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,12" />
+
+                                <TextBlock Text="Text Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.TextColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Highlighted Sentence / Cue Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.HighlightColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Current Paragraph Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.CurrentParagraphColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Secondary / Dimmed Text Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.SecondaryTextColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" />
+                            </StackPanel>
+
+                            <!-- B. BACKGROUND -->
+                            <StackPanel Visibility="{Binding IsBackgroundCategory, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Background &amp; Surface" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Background Type" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding BackgroundModeOptions}" SelectedItem="{Binding StudioAppearance.BackgroundMode}" SelectionChanged="DraftChanged_Combo" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Background Primary Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.BackgroundColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Gradient End Color (for Gradient Mode)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.BackgroundGradientEndHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.BackgroundGradientAngle, StringFormat=Gradient Angle: {0:0}°}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="360" Value="{Binding StudioAppearance.BackgroundGradientAngle}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.BackgroundOpacity, StringFormat=Background Opacity: {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0.05" Maximum="1.0" Value="{Binding StudioAppearance.BackgroundOpacity}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" ToolTip="Controls background translucency independently of text opacity" />
+
+                                <TextBlock Text="{Binding StudioAppearance.TextOpacity, StringFormat=Text Opacity (Independent): {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0.35" Maximum="1.0" Value="{Binding StudioAppearance.TextOpacity}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" ToolTip="Keep text crisp and readable even when background is nearly transparent" />
+
+                                <CheckBox Content="Enable Background Blur (when Transparent)" IsChecked="{Binding StudioAppearance.EnableBackgroundBlur}" Click="DraftChanged_Click" Margin="0,0,0,10" />
+
+                                <DockPanel Margin="0,0,0,10">
+                                    <Button Content="Choose Background Image" Click="PickBackgroundImage_Click" Style="{StaticResource ToolChipButtonStyle}" DockPanel.Dock="Left" />
+                                    <Button Content="Clear" Click="ClearBackgroundImage_Click" Style="{StaticResource ToolChipButtonStyle}" HorizontalAlignment="Right" />
+                                </DockPanel>
+
+                                <CheckBox Content="Show Border" IsChecked="{Binding StudioAppearance.ShowBorder}" Click="DraftChanged_Click" Margin="0,0,0,8" />
+
+                                <TextBlock Text="Border Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <controls:ColorPickerControl ColorHex="{Binding StudioAppearance.BorderColorHex, Mode=TwoWay}" ColorChanged="DraftChanged_Color" Margin="0,0,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.BorderThickness, StringFormat=Border Thickness: {0:0.0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="6" Value="{Binding StudioAppearance.BorderThickness}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.CornerRadius, StringFormat=Corner Radius: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="36" Value="{Binding StudioAppearance.CornerRadius}" ValueChanged="DraftChanged_Slider" />
+                            </StackPanel>
+
+                            <!-- C. WINDOW -->
+                            <StackPanel Visibility="{Binding IsWindowCategory, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Floating Window Geometry" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Size Preset" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding SizePresetOptions}" SelectedItem="{Binding StudioWindowLayout.SizePreset}" SelectionChanged="SizePreset_SelectionChanged" Margin="0,0,0,10" />
+
+                                <TextBlock Text="{Binding StudioWindowLayout.WindowWidth, StringFormat=Window Width: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="320" Maximum="2560" Value="{Binding StudioWindowLayout.WindowWidth}" ValueChanged="WindowSizeSlider_Changed" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioWindowLayout.WindowHeight, StringFormat=Window Height: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="160" Maximum="1440" Value="{Binding StudioWindowLayout.WindowHeight}" ValueChanged="WindowSizeSlider_Changed" Margin="0,4,0,10" />
+
+                                <TextBlock Text="Position Preset" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding PositionPresetOptions}" SelectedItem="{Binding StudioWindowLayout.PositionPreset}" SelectionChanged="DraftChanged_Combo" Margin="0,0,0,10" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Custom Left (X)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3" />
+                                        <TextBox Text="{Binding StudioWindowLayout.WindowLeft, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" LostFocus="DraftChanged_LostFocus" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Custom Top (Y)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,3" />
+                                        <TextBox Text="{Binding StudioWindowLayout.WindowTop, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" LostFocus="DraftChanged_LostFocus" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding StudioWindowLayout.WindowOpacity, StringFormat=Window Master Opacity: {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0.25" Maximum="1.0" Value="{Binding StudioWindowLayout.WindowOpacity}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,12" />
+
+                                <CheckBox Content="Always on top" IsChecked="{Binding StudioWindowLayout.AlwaysOnTop}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Borderless mode" IsChecked="{Binding StudioWindowLayout.BorderlessMode}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Rounded corners" IsChecked="{Binding StudioWindowLayout.RoundedCornersEnabled}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Window drop shadow" IsChecked="{Binding StudioWindowLayout.WindowShadowEnabled}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Compact mode" IsChecked="{Binding StudioWindowLayout.CompactMode}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Minimal text-only mode" IsChecked="{Binding StudioWindowLayout.MinimalMode}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Fullscreen mode" IsChecked="{Binding StudioWindowLayout.FullscreenMode}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Resizable window" IsChecked="{Binding StudioWindowLayout.ResizableMode}" Click="DraftChanged_Click" />
+                            </StackPanel>
+
+                            <!-- D. READING LAYOUT -->
+                            <StackPanel Visibility="{Binding IsLayoutCategory, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Reading Layout" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                                <TextBlock Text="{Binding StudioAppearance.MaxTextWidth, StringFormat=Max Text Width: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="280" Maximum="1600" Value="{Binding StudioAppearance.MaxTextWidth}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.PaddingHorizontal, StringFormat=Left &amp; Right Padding: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="4" Maximum="120" Value="{Binding StudioAppearance.PaddingHorizontal}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioAppearance.PaddingVertical, StringFormat=Top &amp; Bottom Padding: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="4" Maximum="140" Value="{Binding StudioAppearance.PaddingVertical}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="Reading Focus Area (Visible Lines)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding FocusAreaOptions}" SelectedItem="{Binding StudioAppearance.ReadingFocusArea}" SelectionChanged="DraftChanged_Combo" Margin="0,0,0,10" ToolTip="Dims top/bottom edges to control how much text stands out at once" />
+
+                                <TextBlock Text="{Binding StudioAppearance.ReadingGuidePosition, StringFormat=Reading Guide Vertical Position: {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0.15" Maximum="0.65" TickFrequency="0.05" Value="{Binding StudioAppearance.ReadingGuidePosition}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,12" />
+
+                                <CheckBox Content="Show reading guide line" IsChecked="{Binding StudioAppearance.ShowReadingGuide}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Current line indicator band" IsChecked="{Binding StudioAppearance.HighlightCurrentLine}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Current paragraph highlight" IsChecked="{Binding StudioAppearance.HighlightCurrentSegment}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Current sentence highlight" IsChecked="{Binding StudioAppearance.HighlightCurrentSentence}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Section separators" IsChecked="{Binding StudioAppearance.SectionSeparators}" Click="DraftChanged_Click" />
+                            </StackPanel>
+
+                            <!-- E. SCROLLING -->
+                            <StackPanel Visibility="{Binding IsScrollingCategory, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Scrolling &amp; Cadence" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Scroll Mode" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding ScrollModeOptions}" SelectedItem="{Binding StudioScrolling.ScrollMode}" SelectionChanged="DraftChanged_Combo" Margin="0,0,0,10" />
+
+                                <TextBlock Text="{Binding StudioScrolling.ScrollSpeed, StringFormat=Scroll Speed: {0:0} px/sec}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="8" Maximum="260" Value="{Binding StudioScrolling.ScrollSpeed}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioScrolling.ReadingSpeedWpm, StringFormat=Speaking Speed Estimate: {0} WPM}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="60" Maximum="320" Value="{Binding StudioScrolling.ReadingSpeedWpm}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioScrolling.CountdownSeconds, StringFormat=Start Delay Countdown: {0} s}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="10" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding StudioScrolling.CountdownSeconds}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioScrolling.LineDelayMs, StringFormat=Line Transition Delay: {0} ms}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="1500" IsSnapToTickEnabled="True" TickFrequency="25" Value="{Binding StudioScrolling.LineDelayMs}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioScrolling.ParagraphPauseMs, StringFormat=Paragraph Pause Duration: {0} ms}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="5000" IsSnapToTickEnabled="True" TickFrequency="100" Value="{Binding StudioScrolling.ParagraphPauseMs}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioScrolling.SectionPauseMs, StringFormat=Section Pause Duration: {0} ms}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="6000" IsSnapToTickEnabled="True" TickFrequency="100" Value="{Binding StudioScrolling.SectionPauseMs}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding StudioScrolling.ScrollAcceleration, StringFormat=Scroll Acceleration: {0:0.0}×}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="2.0" TickFrequency="0.1" Value="{Binding StudioScrolling.ScrollAcceleration}" ValueChanged="DraftChanged_Slider" Margin="0,4,0,10" />
+
+                                <TextBlock Text="Scroll Easing" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding ScrollEasingOptions}" SelectedItem="{Binding StudioScrolling.ScrollEasing}" SelectionChanged="DraftChanged_Combo" Margin="0,0,0,10" />
+
+                                <CheckBox Content="Smooth continuous scrolling" IsChecked="{Binding StudioScrolling.SmoothScrolling}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Pause at section boundaries" IsChecked="{Binding StudioScrolling.PauseAtSectionBoundaries}" Click="DraftChanged_Click" Margin="0,0,0,7" />
+                                <CheckBox Content="Reverse scrolling (scroll downward)" IsChecked="{Binding StudioScrolling.ReverseScrolling}" Click="DraftChanged_Click" />
+                            </StackPanel>
+
+                            <!-- F. READING ASSISTANCE -->
+                            <StackPanel Visibility="{Binding IsAssistanceCategory, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Reading Assistance" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+                                <TextBlock Text="Individually toggle visual cues that help you track your speaking position naturally." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                <CheckBox Content="Highlight current sentence" IsChecked="{Binding StudioAppearance.HighlightCurrentSentence}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Highlight current paragraph" IsChecked="{Binding StudioAppearance.HighlightCurrentSegment}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Highlight current line" IsChecked="{Binding StudioAppearance.HighlightCurrentLine}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Dim surrounding text" IsChecked="{Binding StudioAppearance.DimSurroundingText}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Reading focus guide indicator" IsChecked="{Binding StudioAppearance.ShowReadingGuide}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Section heading emphasis" IsChecked="{Binding StudioAppearance.SectionHeadingEmphasis}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Show progress indicator" IsChecked="{Binding StudioAppearance.ShowProgressIndicator}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Show remaining reading time" IsChecked="{Binding StudioAppearance.ShowRemainingTime}" Click="DraftChanged_Click" Margin="0,0,0,9" />
+                                <CheckBox Content="Show current section name" IsChecked="{Binding StudioAppearance.ShowCurrentSectionName}" Click="DraftChanged_Click" />
+                            </StackPanel>
+
+                            <!-- G. TELEPROMPTER THEME PRESETS & USER PRESETS -->
+                            <StackPanel Visibility="{Binding IsPresetsCategory, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Teleprompter Presets &amp; Themes" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBlock Text="Select any preset to preview or duplicate into your own custom variation." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                                <ItemsControl ItemsSource="{Binding TeleprompterPresets}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource BgSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="10,8"
+                                                    Margin="0,0,0,7">
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto" />
+                                                        <RowDefinition Height="Auto" />
+                                                    </Grid.RowDefinitions>
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" />
+                                                        <Border Background="{DynamicResource BgCardBrush}" CornerRadius="4" Padding="5,1" HorizontalAlignment="Right">
+                                                            <TextBlock Text="{Binding Category}" FontSize="9.5" Foreground="{DynamicResource AccentGlowBrush}" />
+                                                        </Border>
+                                                    </DockPanel>
+                                                    <DockPanel Grid.Row="1" Margin="0,6,0,0">
+                                                        <TextBlock Text="{Binding Description}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="185" VerticalAlignment="Center" />
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                            <Button Content="Load" Tag="{Binding}" Click="LoadPresetItem_Click" Style="{StaticResource ToolChipButtonStyle}" Padding="8,3" FontSize="11" Margin="0,0,4,0" />
+                                                            <Button Content="Copy" Tag="{Binding}" Click="DuplicatePresetItem_Click" Style="{StaticResource ToolChipButtonStyle}" Padding="8,3" FontSize="11" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,982 @@
+<Window x:Class="CueDesk.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CueDesk.App.Controls"
+        xmlns:conv="clr-namespace:CueDesk.App.Converters"
+        xmlns:views="clr-namespace:CueDesk.App.Views"
+        Title="CueDesk — Your desktop speaking assistant."
+        Icon="pack://application:,,,/CueDesk;component/Assets/cuedesk.ico"
+        Width="1340"
+        Height="850"
+        MinWidth="1040"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgCanvasBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <conv:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="244" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT NAVIGATION SIDEBAR -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource BgSidebarBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="0,0,1,0"
+                Padding="16,16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Brand Header -->
+                <StackPanel Grid.Row="0" Margin="4,0,4,18">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/CueDesk;component/Assets/cuedesk-256.png"
+                               Width="36" Height="36"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,11,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Cue" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="Desk" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentGlowBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="Your desktop speaking assistant."
+                                       FontSize="10.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Navigation Items -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="WORKSPACE"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="10,0,0,4" />
+                        <RadioButton Content="Dashboard" IsChecked="{Binding IsDashboardActive}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="My Scripts" IsChecked="{Binding IsScriptsActive}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Teleprompter" IsChecked="{Binding IsTeleprompterActive}" Style="{StaticResource NavItemStyle}" />
+
+                        <TextBlock Text="CUSTOMIZATION"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="10,14,0,4" />
+                        <RadioButton Content="Theme Studio" IsChecked="{Binding IsThemeStudioActive}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Teleprompter Studio" IsChecked="{Binding IsTeleprompterStudioActive}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Appearance" IsChecked="{Binding IsAppearanceActive}" Style="{StaticResource NavItemStyle}" />
+
+                        <TextBlock Text="SYSTEM &amp; PRIVACY"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="10,14,0,4" />
+                        <RadioButton Content="General Settings" IsChecked="{Binding IsGeneralActive}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="Private Screen Mode" IsChecked="{Binding IsPrivacyActive}" Style="{StaticResource NavItemStyle}" />
+                        <RadioButton Content="About" IsChecked="{Binding IsAboutActive}" Style="{StaticResource NavItemStyle}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Persistent Launch & Privacy Status -->
+                <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                    <Border Background="{DynamicResource BgCardBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="10,8"
+                            Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="PRIVACY STATUS"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding PrivateModeBannerText}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentGlowBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content="▶  Open Floating Teleprompter"
+                            Command="{Binding QuickStartCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Padding="12,11" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN WORKSPACE CONTENT -->
+        <Grid Grid.Column="1" Background="{DynamicResource BgCanvasBrush}">
+
+            <!-- 1. DASHBOARD -->
+            <ScrollViewer Visibility="{Binding IsDashboardActive, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="28,24">
+                <StackPanel MaxWidth="1120">
+                    <!-- Welcome Hero -->
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="24" Margin="0,0,0,18">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Welcome back to CueDesk"
+                                           FontSize="24"
+                                           FontWeight="Bold" />
+                                <TextBlock Text="Speak naturally in stand-ups, sprint reviews, client calls, and presentations without exposing your notes."
+                                           FontSize="13.5"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           Margin="0,6,0,0"
+                                           TextWrapping="Wrap" />
+                                <WrapPanel Margin="0,16,0,0">
+                                    <Button Content="▶  Quick Start Teleprompter"
+                                            Command="{Binding QuickStartCommand}"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Margin="0,0,10,6" />
+                                    <Button Content="+ Create New Script"
+                                            Command="{Binding CreateScriptCommand}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Margin="0,0,10,6" />
+                                    <Button Content="+ New Stand-up Script"
+                                            Click="NewStandupScript_Click"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Margin="0,0,10,6" />
+                                    <Button Content="Teleprompter Studio"
+                                            Click="GoToTeleprompterStudio_Click"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Margin="0,0,0,6" />
+                                </WrapPanel>
+                            </StackPanel>
+                            <Border Grid.Column="1"
+                                    Background="{DynamicResource BgSurfaceBrush}"
+                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="16,12"
+                                    VerticalAlignment="Center"
+                                    MinWidth="250">
+                                <StackPanel>
+                                    <TextBlock Text="SYSTEM, THEME &amp; PRIVACY" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Text="{Binding WindowsVersionText}" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,2" />
+                                    <TextBlock Text="{Binding PrivateModeBannerText}" FontSize="11.5" Foreground="{DynamicResource AccentGlowBrush}" TextWrapping="Wrap" />
+                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,6,0,0">
+                                        <Run Text="App Theme: " />
+                                        <Run Text="{Binding ActiveThemeSummary, Mode=OneWay}" FontWeight="SemiBold" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Dashboard 2-Column Grid -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.35*" />
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Recent Scripts -->
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <TextBlock Text="Recent Scripts" FontSize="16" FontWeight="SemiBold" DockPanel.Dock="Left" />
+                                    <Button Content="Open My Scripts →"
+                                            Click="GoToScripts_Click"
+                                            Style="{StaticResource ToolChipButtonStyle}"
+                                            HorizontalAlignment="Right" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding RecentScripts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource BgSurfaceBrush}"
+                                                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="9"
+                                                    Padding="12,10"
+                                                    Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
+                                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                            <Border Background="{DynamicResource ActiveBgBrush}" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                                                <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource AccentGlowBrush}" />
+                                                            </Border>
+                                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center">
+                                                                <Run Text="{Binding WordCount, Mode=OneWay}" />
+                                                                <Run Text=" words" />
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Button Content="Edit"
+                                                                Tag="{Binding}"
+                                                                Click="DashboardEditScript_Click"
+                                                                Style="{StaticResource ToolChipButtonStyle}"
+                                                                Margin="0,0,6,0" />
+                                                        <Button Content="▶ Prompt"
+                                                                Tag="{Binding}"
+                                                                Click="DashboardPromptScript_Click"
+                                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                                Padding="10,5"
+                                                                FontSize="12" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Right Column: Active Preset + Last Config + Shortcut Reference -->
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="Select Teleprompter Preset" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                    <ComboBox x:Name="DashboardPresetCombo"
+                                              ItemsSource="{Binding TeleprompterPresets}"
+                                              SelectedItem="{Binding SelectedPreset}"
+                                              DisplayMemberPath="Name"
+                                              SelectionChanged="DashboardPresetCombo_SelectionChanged"
+                                              Margin="0,0,0,10" />
+                                    <TextBlock Text="{Binding LastConfigSummary}"
+                                               FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               LineHeight="19" />
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Content="Teleprompter Studio"
+                                                Click="GoToTeleprompterStudio_Click"
+                                                Style="{StaticResource ToolChipButtonStyle}"
+                                                Margin="0,0,6,6" />
+                                        <Button Content="Theme Studio"
+                                                Click="GoToThemeStudio_Click"
+                                                Style="{StaticResource ToolChipButtonStyle}"
+                                                Margin="0,0,6,6" />
+                                        <Button Content="Verify Privacy"
+                                                Click="GoToPrivacy_Click"
+                                                Style="{StaticResource ToolChipButtonStyle}"
+                                                Margin="0,0,0,6" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Keyboard Shortcut Reference" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                    <ItemsControl ItemsSource="{Binding ShortcutReferences}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding ActionName}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                    <Border Grid.Column="1" Background="{DynamicResource BgCanvasBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="5" Padding="8,2">
+                                                        <TextBlock Text="{Binding BindingText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" />
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 2. MY SCRIPTS (SCRIPT EDITOR + SIDE-BY-SIDE LIVE PREVIEW) -->
+            <Grid Visibility="{Binding IsScriptsActive, Converter={StaticResource BoolToVis}}" Margin="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="240" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="1.25*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Script Library -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock Text="My Scripts" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Button Content="+ New"
+                                    Command="{Binding CreateScriptCommand}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Padding="10,4"
+                                    FontSize="12"
+                                    HorizontalAlignment="Right" />
+                        </DockPanel>
+
+                        <TextBox Grid.Row="1"
+                                 Text="{Binding ScriptSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Search scripts by title or notes"
+                                 Margin="0,0,0,8" />
+
+                        <ComboBox Grid.Row="2"
+                                  ItemsSource="{Binding CategoryFilterOptions}"
+                                  SelectedItem="{Binding SelectedCategoryFilter}"
+                                  Margin="0,0,0,10" />
+
+                        <ListBox Grid.Row="3"
+                                 ItemsSource="{Binding FilteredScripts}"
+                                 SelectedItem="{Binding SelectedScript}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0,0,0,6" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Bd"
+                                                        Background="{DynamicResource BgSurfaceBrush}"
+                                                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="8"
+                                                        Padding="10,8">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ActiveBgBrush}" />
+                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentPrimaryBrush}" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0">
+                                            <Run Text="{Binding Category, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding WordCount, Mode=OneWay}" />
+                                            <Run Text="w" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <UniformGrid Grid.Row="4" Columns="2" Margin="0,8,0,0">
+                            <Button Content="Duplicate" Command="{Binding DuplicateScriptCommand}" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,4,0" />
+                            <Button Content="Delete" Click="DeleteScriptConfirm_Click" Style="{StaticResource DangerButtonStyle}" Padding="10,5" FontSize="12" Margin="4,0,0,0" />
+                        </UniformGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Center: Rich Script Editor -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{Binding SelectedTitle, UpdateSourceTrigger=PropertyChanged}"
+                                     FontSize="15"
+                                     FontWeight="SemiBold"
+                                     Margin="0,0,8,0" />
+                            <ComboBox Grid.Column="1"
+                                      ItemsSource="{Binding CategoryOptions}"
+                                      SelectedItem="{Binding SelectedCategory}"
+                                      Margin="0,0,8,0" />
+                            <Button Grid.Column="2"
+                                    Content="Save"
+                                    Command="{Binding SaveScriptNowCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="12,7" />
+                        </Grid>
+
+                        <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+                            <Button Content="H1" ToolTip="Heading 1 (# )" Click="FormatH1_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,5" />
+                            <Button Content="H2" ToolTip="Heading 2 (## )" Click="FormatH2_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,5" />
+                            <Button Content="Bold" ToolTip="Bold (**text**)" FontWeight="Bold" Click="FormatBold_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,5" />
+                            <Button Content="Highlight" ToolTip="Highlight (==text==)" Foreground="{DynamicResource AccentGlowBrush}" Click="FormatHighlight_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,5" />
+                            <Button Content="• Bullet" ToolTip="Bullet point (- )" Click="FormatBullet_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,5" />
+                            <Button Content="1. List" ToolTip="Numbered list (1. )" Click="FormatNumbered_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,5" />
+                            <Button Content="+ Stand-up Sections" ToolTip="Insert optional Yesterday / Today / Blockers / Updates / Questions sections" Command="{Binding InsertStandupTemplateCommand}" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,5,5" />
+                        </WrapPanel>
+
+                        <TextBox x:Name="ScriptContentBox"
+                                 Grid.Row="2"
+                                 Text="{Binding SelectedContent, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True"
+                                 AcceptsTab="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Top"
+                                 FontFamily="Consolas, Segoe UI"
+                                 FontSize="13.5"
+                                 Padding="12" />
+
+                        <DockPanel Grid.Row="3" Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                <TextBlock Text="{Binding SelectedWordCountText}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="  ·  " FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding SelectedEstimateText}" FontSize="12" Foreground="{DynamicResource AccentGlowBrush}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding SaveStatusText}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Right: Live Teleprompter Preview Panel -->
+                <Border Grid.Column="4" Style="{StaticResource CardBorderStyle}" Padding="14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Live Teleprompter Preview" FontSize="14.5" FontWeight="SemiBold" />
+                                <TextBlock Text="Updates immediately as you edit" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                            </StackPanel>
+                            <Button Content="Pop Out ▶"
+                                    Command="{Binding QuickStartCommand}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Padding="10,5"
+                                    FontSize="12"
+                                    HorizontalAlignment="Right" />
+                        </DockPanel>
+
+                        <controls:TeleprompterCanvasControl x:Name="EditorLivePreview"
+                                                            Grid.Row="1" />
+
+                        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                            <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,8">
+                                <Button Content="⏮" Click="PreviewPrev_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="2" />
+                                <Button x:Name="EditorPreviewPlayBtn" Content="▶ Preview" Click="PreviewPlayPause_Click" Style="{StaticResource PrimaryButtonStyle}" Padding="12,5" FontSize="12" Margin="2" />
+                                <Button Content="↺" Click="PreviewRestart_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="2" />
+                                <Button Content="⏭" Click="PreviewNext_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="2" />
+                            </WrapPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Speed" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <Slider Grid.Column="1" Minimum="8" Maximum="260" Value="{Binding Settings.Scrolling.ScrollSpeed}" ValueChanged="LiveConfigSlider_ValueChanged" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="{Binding Settings.Scrolling.ScrollSpeed, StringFormat={}{0:0} px/s}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- 3. TELEPROMPTER (PREVIEW & QUICK LAUNCH HUB) -->
+            <Grid Visibility="{Binding IsTeleprompterActive, Converter={StaticResource BoolToVis}}" Margin="22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="320" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Teleprompter Preview" FontSize="18" FontWeight="Bold" />
+                                <TextBlock Text="Live simulation of the floating teleprompter window. Open Teleprompter Studio for deep design customization." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Customize in Studio"
+                                        Click="GoToTeleprompterStudio_Click"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Margin="0,0,8,0" />
+                                <Button Content="▶ Open Floating Teleprompter"
+                                        Command="{Binding QuickStartCommand}"
+                                        Style="{StaticResource PrimaryButtonStyle}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <controls:TeleprompterCanvasControl x:Name="StudioPreview" Grid.Row="1" />
+
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                            <Button Content="⏮ Prev Section" Click="PreviewPrev_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="4,0" />
+                            <Button x:Name="StudioPreviewPlayBtn" Content="▶ Start Scroll" Click="PreviewPlayPause_Click" Style="{StaticResource PrimaryButtonStyle}" Margin="4,0" />
+                            <Button Content="↺ Restart" Click="PreviewRestart_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="4,0" />
+                            <Button Content="⏭ Next Section" Click="PreviewNext_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="4,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="16">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Quick Teleprompter Controls" FontSize="15.5" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                            <TextBlock Text="Active Script" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding AllScripts}" SelectedItem="{Binding SelectedScript}" DisplayMemberPath="Title" Margin="0,0,0,12" />
+
+                            <TextBlock Text="Active Preset" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding TeleprompterPresets}" SelectedItem="{Binding SelectedPreset}" DisplayMemberPath="Name" SelectionChanged="DashboardPresetCombo_SelectionChanged" Margin="0,0,0,12" />
+
+                            <TextBlock Text="{Binding Settings.Appearance.FontSize, StringFormat=Font Size: {0:0} pt}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="12" Maximum="84" Value="{Binding Settings.Appearance.FontSize}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,12" />
+
+                            <TextBlock Text="{Binding Settings.Scrolling.ScrollSpeed, StringFormat=Scroll Speed: {0:0} px/s}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="8" Maximum="260" Value="{Binding Settings.Scrolling.ScrollSpeed}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,12" />
+
+                            <TextBlock Text="{Binding Settings.Scrolling.ReadingSpeedWpm, StringFormat=Speaking Pace: {0} WPM}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="60" Maximum="320" Value="{Binding Settings.Scrolling.ReadingSpeedWpm}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,12" />
+
+                            <TextBlock Text="{Binding Settings.Appearance.BackgroundOpacity, StringFormat=Background Opacity: {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <Slider Minimum="0.05" Maximum="1.0" TickFrequency="0.05" Value="{Binding Settings.Appearance.BackgroundOpacity}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,12" />
+
+                            <TextBlock Text="Position Preset" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding PositionPresetOptions}" SelectedItem="{Binding Settings.WindowLayout.PositionPreset}" SelectionChanged="LiveConfigCombo_SelectionChanged" Margin="0,0,0,12" />
+
+                            <CheckBox Content="Highlight current sentence" IsChecked="{Binding Settings.Appearance.HighlightCurrentSentence}" Click="LiveConfigCheck_Click" Margin="0,0,0,8" />
+                            <CheckBox Content="Highlight current paragraph" IsChecked="{Binding Settings.Appearance.HighlightCurrentSegment}" Click="LiveConfigCheck_Click" Margin="0,0,0,8" />
+                            <CheckBox Content="Always on top" IsChecked="{Binding Settings.WindowLayout.AlwaysOnTop}" Click="LiveConfigCheck_Click" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- 4. THEME STUDIO (DEDICATED INTERFACE) -->
+            <views:ThemeStudioView Visibility="{Binding IsThemeStudioActive, Converter={StaticResource BoolToVis}}" />
+
+            <!-- 5. TELEPROMPTER STUDIO (DEDICATED 3-PANEL CUSTOMIZATION INTERFACE) -->
+            <views:TeleprompterStudioView Visibility="{Binding IsTeleprompterStudioActive, Converter={StaticResource BoolToVis}}" />
+
+            <!-- 6. APPEARANCE OVERVIEW & PRESET LAUNCHER -->
+            <ScrollViewer Visibility="{Binding IsAppearanceActive, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="28,24">
+                <StackPanel MaxWidth="1060">
+                    <DockPanel Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="Appearance &amp; Quick Configuration" FontSize="22" FontWeight="Bold" />
+                            <TextBlock Text="Adjust active teleprompter appearance or launch Teleprompter Studio / Theme Studio for full customization." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Open Theme Studio" Click="GoToThemeStudio_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" />
+                            <Button Content="Open Teleprompter Studio" Click="GoToTeleprompterStudio_Click" Style="{StaticResource PrimaryButtonStyle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Text Settings -->
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Teleprompter Text" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                                <TextBlock Text="Font Family" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <ComboBox ItemsSource="{Binding FontFamilyOptions}" SelectedItem="{Binding Settings.Appearance.FontFamily}" SelectionChanged="LiveConfigCombo_SelectionChanged" Margin="0,0,0,10" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Font Weight" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding FontWeightOptions}" SelectedItem="{Binding Settings.Appearance.FontWeight}" SelectionChanged="LiveConfigCombo_SelectionChanged" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Text Alignment" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <ComboBox ItemsSource="{Binding AlignmentOptions}" SelectedItem="{Binding Settings.Appearance.TextAlignment}" SelectionChanged="LiveConfigCombo_SelectionChanged" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{Binding Settings.Appearance.FontSize, StringFormat=Font Size: {0:0} pt}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="12" Maximum="84" Value="{Binding Settings.Appearance.FontSize}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding Settings.Appearance.LineSpacing, StringFormat=Line Spacing: {0:0.00}×}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="1.0" Maximum="2.6" SmallChange="0.05" Value="{Binding Settings.Appearance.LineSpacing}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding Settings.Appearance.ParagraphSpacing, StringFormat=Paragraph Spacing: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="0" Maximum="64" Value="{Binding Settings.Appearance.ParagraphSpacing}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,10" />
+
+                                <TextBlock Text="{Binding Settings.Appearance.MaxTextWidth, StringFormat=Max Text Width: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider Minimum="280" Maximum="1600" Value="{Binding Settings.Appearance.MaxTextWidth}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,10" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Text Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <controls:ColorPickerControl ColorHex="{Binding Settings.Appearance.TextColorHex, Mode=TwoWay}" ColorChanged="LiveConfigColor_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Highlight Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                        <controls:ColorPickerControl ColorHex="{Binding Settings.Appearance.HighlightColorHex, Mode=TwoWay}" ColorChanged="LiveConfigColor_Changed" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <CheckBox Content="Highlight active speaking paragraph" IsChecked="{Binding Settings.Appearance.HighlightCurrentSegment}" Click="LiveConfigCheck_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Background & Monitor -->
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="Teleprompter Background" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="Background Mode" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                            <ComboBox ItemsSource="{Binding BackgroundModeOptions}" SelectedItem="{Binding Settings.Appearance.BackgroundMode}" SelectionChanged="LiveConfigCombo_SelectionChanged" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Background Color" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                            <controls:ColorPickerControl ColorHex="{Binding Settings.Appearance.BackgroundColorHex, Mode=TwoWay}" ColorChanged="LiveConfigColor_Changed" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Settings.Appearance.BackgroundOpacity, StringFormat=Background Opacity: {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Slider Minimum="0.05" Maximum="1.0" Value="{Binding Settings.Appearance.BackgroundOpacity}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,10" />
+
+                                    <TextBlock Text="{Binding Settings.Appearance.CornerRadius, StringFormat=Corner Radius: {0:0} px}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <Slider Minimum="0" Maximum="36" Value="{Binding Settings.Appearance.CornerRadius}" ValueChanged="LiveConfigSlider_ValueChanged" Margin="0,4,0,10" />
+
+                                    <CheckBox Content="Show window border" IsChecked="{Binding Settings.Appearance.ShowBorder}" Click="LiveConfigCheck_Click" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <TextBlock Text="Floating Window &amp; Display" FontSize="16" FontWeight="SemiBold" />
+                                        <Button Content="Refresh Displays" Click="RefreshMonitors_Click" Style="{StaticResource ToolChipButtonStyle}" HorizontalAlignment="Right" />
+                                    </DockPanel>
+
+                                    <TextBlock Text="Target Display" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <ComboBox ItemsSource="{Binding AvailableMonitors}"
+                                              DisplayMemberPath="FriendlyName"
+                                              SelectedValuePath="DeviceName"
+                                              SelectedValue="{Binding Settings.WindowLayout.MonitorDeviceName}"
+                                              SelectionChanged="LiveConfigCombo_SelectionChanged"
+                                              Margin="0,0,0,10" />
+
+                                    <TextBlock Text="Position Preset" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <ComboBox ItemsSource="{Binding PositionPresetOptions}" SelectedItem="{Binding Settings.WindowLayout.PositionPreset}" SelectionChanged="LiveConfigCombo_SelectionChanged" Margin="0,0,0,10" />
+
+                                    <CheckBox Content="Always on top" IsChecked="{Binding Settings.WindowLayout.AlwaysOnTop}" Click="LiveConfigCheck_Click" Margin="0,0,0,7" />
+                                    <CheckBox Content="Borderless mode" IsChecked="{Binding Settings.WindowLayout.BorderlessMode}" Click="LiveConfigCheck_Click" Margin="0,0,0,7" />
+                                    <CheckBox Content="Minimal text-only mode" IsChecked="{Binding Settings.WindowLayout.MinimalMode}" Click="LiveConfigCheck_Click" Margin="0,0,0,7" />
+                                    <CheckBox Content="Allow click-through (mouse passthrough)" IsChecked="{Binding Settings.WindowLayout.ClickThroughEnabled}" Click="LiveConfigCheck_Click" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 7. GENERAL SETTINGS, SHORTCUTS & LOCAL DATA -->
+            <ScrollViewer Visibility="{Binding IsGeneralActive, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="28,24">
+                <StackPanel MaxWidth="1020">
+                    <TextBlock Text="General Settings, Shortcuts &amp; Data" FontSize="22" FontWeight="Bold" />
+                    <TextBlock Text="Configure system tray behavior, keyboard shortcuts, local backups, and startup preferences." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,18" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="System Tray &amp; Startup" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12" />
+                                    <CheckBox Content="Minimize to system tray when closing main window" IsChecked="{Binding Settings.General.MinimizeToTrayOnClose}" Click="LiveConfigCheck_Click" Margin="0,0,0,9" />
+                                    <CheckBox Content="Launch CueDesk automatically when Windows starts" IsChecked="{Binding Settings.General.LaunchWithWindows}" Click="StartupCheck_Click" Margin="0,0,0,9" />
+                                    <CheckBox Content="Start minimized in system tray" IsChecked="{Binding Settings.General.StartMinimizedToTray}" Click="StartupCheck_Click" Margin="0,0,0,9" />
+                                    <CheckBox Content="Auto-save script edits" IsChecked="{Binding Settings.General.AutoSaveEnabled}" Click="LiveConfigCheck_Click" Margin="0,0,0,9" />
+                                    <CheckBox Content="Show branded splash screen on startup" IsChecked="{Binding Settings.General.ShowSplashScreen}" Click="LiveConfigCheck_Click" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Local Storage, Export &amp; Backups" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock Text="All scripts, themes, presets, and settings are stored locally on your PC. Nothing is ever sent to external servers." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                    <WrapPanel>
+                                        <Button Content="Export Scripts" Click="ExportScripts_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,8" />
+                                        <Button Content="Import Scripts" Click="ImportScripts_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,8" />
+                                        <Button Content="Backup Data" Click="CreateBackup_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,8" />
+                                        <Button Content="Restore Backup" Click="RestoreBackup_Click" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,8" />
+                                        <Button Content="Open Data Folder" Command="{Binding OpenDataFolderCommand}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,8" />
+                                        <Button Content="Reset Settings" Click="ResetSettingsConfirm_Click" Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,8" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <TextBlock Text="Keyboard Shortcuts" FontSize="16" FontWeight="SemiBold" />
+                                    <Button Content="Reset Defaults" Command="{Binding ResetShortcutsCommand}" Style="{StaticResource ToolChipButtonStyle}" HorizontalAlignment="Right" />
+                                </DockPanel>
+                                <TextBlock Text="Default shortcuts avoid Zoom, Microsoft Teams, and Google Meet conflicts. Edit any binding below." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Start Scrolling (Global)" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.StartScrolling, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Pause / Resume (Global)" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.PauseResume, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Restart Script (Global)" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.Restart, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Toggle Private Mode (Global)" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.TogglePrivateMode, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Scroll Upward" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.ScrollUp, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Scroll Downward" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.ScrollDown, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Increase Font Size" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.IncreaseFontSize, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Decrease Font Size" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.DecreaseFontSize, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+                                <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="150" /></Grid.ColumnDefinitions><TextBlock Text="Exit Fullscreen" VerticalAlignment="Center" FontSize="12.5" /><TextBox Grid.Column="1" Text="{Binding Settings.Shortcuts.ExitFullscreen, UpdateSourceTrigger=LostFocus}" LostFocus="ShortcutText_LostFocus" /></Grid>
+
+                                <ItemsControl ItemsSource="{Binding ShortcutReferences}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding ConflictWarning}" FontSize="11.5" Foreground="#F59E0B" Visibility="{Binding ConflictWarning, Converter={StaticResource BoolToVis}}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 8. PRIVATE SCREEN MODE & LIVE CAPTURE SELF-TEST -->
+            <ScrollViewer Visibility="{Binding IsPrivacyActive, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="28,24">
+                <StackPanel MaxWidth="1060">
+                    <TextBlock Text="Private Screen Mode &amp; Capture Verification" FontSize="22" FontWeight="Bold" />
+                    <TextBlock Text="Verify Windows screen-capture exclusion (SetWindowDisplayAffinity / WDA_EXCLUDEFROMCAPTURE) before joining a call." FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,18" />
+
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1.25*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Privacy Controls" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                                <CheckBox Content="Enable Private Screen Mode on Floating Teleprompter"
+                                          IsChecked="{Binding Settings.Privacy.PrivateScreenModeEnabled}"
+                                          Click="PrivacySettingChanged_Click"
+                                          Margin="0,0,0,9" />
+                                <CheckBox Content="Auto-enable Privacy when opening Teleprompter"
+                                          IsChecked="{Binding Settings.Privacy.AutoEnableOnTeleprompterOpen}"
+                                          Click="PrivacySettingChanged_Click"
+                                          Margin="0,0,0,9" />
+                                <CheckBox Content="Also exclude Main Configuration Window from capture"
+                                          IsChecked="{Binding Settings.Privacy.ExcludeMainWindowFromCapture}"
+                                          Click="MainWindowPrivacyChanged_Click"
+                                          Margin="0,0,0,14" />
+
+                                <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Important Sharing Distinction" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" Margin="0,0,0,4" />
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="17">
+                                            • Entire Display Share: Excluded on Windows 10 (2004+) &amp; Windows 11.
+                                            &#x0a;• Specific App Window: Share your IDE/Slides/Browser, NOT CueDesk.
+                                            &#x0a;• Browser Tab Share: Isolated to that browser tab only.
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock x:Name="MainWindowPrivacyStatusText"
+                                           Text="Main Window Capture Affinity: Normal (Visible)"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="Live Capture Self-Test" FontSize="16" FontWeight="SemiBold" />
+                                        <TextBlock Text="Runs real GDI screen capture over this window's verification swatch." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <Button Content="Run Capture Test"
+                                            Click="RunPrivacyCaptureTest_Click"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            HorizontalAlignment="Right" />
+                                </DockPanel>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="14" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel>
+                                        <TextBlock Text="1. What YOU See on Screen" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <Border x:Name="PrivacyVerificationSwatch"
+                                                Height="120"
+                                                Background="#2563EB"
+                                                BorderBrush="#38BDF8"
+                                                BorderThickness="1"
+                                                CornerRadius="8">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock Text="CUEDESK TEST SWATCH" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" />
+                                                <TextBlock Text="Toggle Main Window Exclusion to test" FontSize="10.5" Foreground="#DBEAFE" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="2. What Screen Capture Captured" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                        <Border Height="120"
+                                                Background="{DynamicResource BgCanvasBrush}"
+                                                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                ClipToBounds="True">
+                                            <Image x:Name="PrivacyCapturePreviewImage" Stretch="Uniform" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
+                                    <StackPanel>
+                                        <TextBlock x:Name="PrivacyTestSummaryText" Text="Click 'Run Capture Test' to verify live capture exclusion behavior." FontSize="12.5" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="PrivacyTestDetailText" Text="Tip: Enable 'Also exclude Main Configuration Window from capture' and re-run the test." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Screen-Sharing &amp; Capture Compatibility Matrix" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <ItemsControl ItemsSource="{Binding CompatibilityEntries}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource BgSurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="12,9"
+                                                Margin="0,0,0,7">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="220" />
+                                                    <ColumnDefinition Width="170" />
+                                                    <ColumnDefinition Width="190" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Application}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding SharingMode}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Text="{Binding SupportLevel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentGlowBrush}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="3" Text="{Binding Notes}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 9. ABOUT CUEDESK -->
+            <ScrollViewer Visibility="{Binding IsAboutActive, Converter={StaticResource BoolToVis}}"
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="28,24">
+                <StackPanel MaxWidth="820">
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="26" Margin="0,0,0,18">
+                        <StackPanel>
+                            <Image Source="pack://application:,,,/CueDesk;component/Assets/cuedesk-logo.png"
+                                   Height="84"
+                                   HorizontalAlignment="Left"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Margin="0,0,0,16" />
+                            <TextBlock Text="Version 1.0.0 · Windows Native Desktop Edition (.NET 10 + WPF)"
+                                       FontSize="13.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentGlowBrush}" />
+                            <TextBlock Text="CueDesk is a local-first intelligent desktop teleprompter engineered for stand-ups, sprint reviews, client presentations, and technical interviews."
+                                       FontSize="13.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,10,0,14" />
+                            <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                <StackPanel>
+                                    <TextBlock Text="Transparency &amp; Privacy Commitment" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="20">
+                                        • 100% Local Operation: No account, no telemetry, no cloud sync, no network requests.
+                                        &#x0a;• Honest Screen-Capture Exclusion: Uses documented Windows SetWindowDisplayAffinity (WDA_EXCLUDEFROMCAPTURE).
+                                        &#x0a;• Transparent Execution: Always visible in Windows Task Manager as CueDesk; never uses stealth or process hiding.
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
