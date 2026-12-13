@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <defs>
+    <linearGradient id="hdrBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B111E"/>
+      <stop offset="55%" stop-color="#101827"/>
+      <stop offset="100%" stop-color="#171C25"/>
+    </linearGradient>
+    <linearGradient id="blueAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3987FF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="iconCard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1C212B"/>
+      <stop offset="100%" stop-color="#12151C"/>
+    </linearGradient>
+    <radialGradient id="ambientGlow" cx="22%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#3987FF" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#3987FF" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .pulse-glow { animation: pulseGlow 3.2s ease-in-out infinite; }
+      .cue-slide { animation: cueSlide 2.6s ease-in-out infinite; }
+      .dot-blink { animation: dotBlink 2.0s ease-in-out infinite; }
+      .wave-bar { animation: waveFlow 4s linear infinite; }
+      @keyframes pulseGlow {
+        0%, 100% { opacity: 0.72; }
+        50% { opacity: 1.0; }
+      }
+      @keyframes cueSlide {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(4px); }
+      }
+      @keyframes dotBlink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+      @keyframes waveFlow {
+        0% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: -120; }
+      }
+    </style>
+  </defs>
+
+  <!-- Main Banner Card -->
+  <rect x="6" y="6" width="1188" height="288" rx="22" fill="url(#hdrBg)" stroke="#243045" stroke-width="2"/>
+  <rect x="6" y="6" width="1188" height="288" rx="22" fill="url(#ambientGlow)"/>
+
+  <!-- Subtle Animated Accent Wave Line -->
+  <path d="M 40 256 Q 300 232 600 256 T 1160 256" fill="none" stroke="url(#blueAccent)" stroke-width="2" stroke-opacity="0.35" stroke-dasharray="18 12" class="wave-bar"/>
+
+  <!-- Official CueDesk Icon Logo in Header -->
+  <g transform="translate(68, 52) scale(0.76)">
+    <rect x="16" y="16" width="224" height="224" rx="54" fill="url(#iconCard)" stroke="#333D50" stroke-width="5"/>
+    <rect x="54" y="60" width="148" height="136" rx="22" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-width="8.5"/>
+    <rect x="78" y="92" width="66" height="15" rx="7.5" fill="#64748B"/>
+    <g class="cue-slide">
+      <polygon points="76,118 93,129.5 76,141" fill="#38BDF8"/>
+      <rect x="99" y="120" width="76" height="19" rx="9.5" fill="url(#blueAccent)" class="pulse-glow"/>
+    </g>
+    <rect x="78" y="153" width="79" height="15" rx="7.5" fill="#CBD5E1"/>
+    <rect x="179" y="92" width="7" height="76" rx="3.5" fill="#64748B" fill-opacity="0.4"/>
+    <rect x="179" y="113" width="7" height="30" rx="3.5" fill="#38BDF8">
+      <animate attributeName="y" values="102;130;102" dur="3.4s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- Brand Typography -->
+  <text x="292" y="124" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="62" font-weight="800" fill="#FFFFFF" letter-spacing="-1">Cue<tspan fill="#3987FF">Desk</tspan></text>
+  <text x="294" y="166" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="500" fill="#A6B0BF">Your desktop speaking assistant.</text>
+
+  <!-- Feature & Version Pills -->
+  <g transform="translate(294, 194)">
+    <rect x="0" y="0" width="176" height="34" rx="9" fill="#102D22" stroke="#35C98A" stroke-width="1.2"/>
+    <circle cx="18" cy="17" r="5" fill="#35C98A" class="dot-blink"/>
+    <text x="32" y="22" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#35C98A">Private Screen Mode</text>
+
+    <rect x="190" y="0" width="176" height="34" rx="9" fill="#17243B" stroke="#3987FF" stroke-width="1.2"/>
+    <text x="208" y="22" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">V2 Midnight Blue</text>
+
+    <rect x="380" y="0" width="154" height="34" rx="9" fill="#171C25" stroke="#293142" stroke-width="1.2"/>
+    <text x="398" y="22" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#A6B0BF">V1 Original Kept</text>
+
+    <rect x="548" y="0" width="166" height="34" rx="9" fill="#171C25" stroke="#293142" stroke-width="1.2"/>
+    <text x="566" y="22" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#A6B0BF">.NET 10 · WPF x64</text>
+  </g>
+</svg>

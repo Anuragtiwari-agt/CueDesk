@@ -1,6 +1,6 @@
 ; CueDesk Windows Installer Script (Inno Setup 6)
 #define MyAppName "CueDesk"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "2.0.0"
 #define MyAppPublisher "CueDesk"
 #define MyAppSlogan "Your desktop speaking assistant."
 #define MyAppExeName "CueDesk.exe"
@@ -13,8 +13,8 @@ AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppComments={#MyAppSlogan}
-AppSupportURL=https://localhost/cuedesk
-VersionInfoVersion=1.0.0.0
+AppSupportURL=https://github.com/Anuragtiwari-agt/CueDesk
+VersionInfoVersion=2.0.0.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoProductName={#MyAppName}
 VersionInfoDescription={#MyAppName} — {#MyAppSlogan}
@@ -24,7 +24,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=output
-OutputBaseFilename=CueDesk-Setup
+OutputBaseFilename=CueDesk-v2.0.0-Setup
 SetupIconFile=..\assets\branding\cuedesk.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 WizardStyle=modern
