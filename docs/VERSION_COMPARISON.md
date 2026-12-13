@@ -2,8 +2,8 @@
 
 ## Version Control & Preservation Strategy
 
-- **Git Baseline Branch (`main`):** Contains the intact V1 baseline commit (`fb93c02`).
-- **Git Feature Branch (`feature/teleprompter-studio-v2`):** Houses **Teleprompter Studio V2 — Midnight Blue** alongside the preserved **V1 Original** implementation.
+- **Release Tag `v1.0.0` (commit `fb93c02`):** Intact V1 baseline release.
+- **Main Branch & Release Tag `v2.0.0` (`main`):** Houses **Teleprompter Studio V2 — Midnight Blue** alongside the preserved **V1 Original** implementation.
 - **Runtime Version Switcher:** Developers and users can switch seamlessly between **Teleprompter Studio V1 — Original** and **Teleprompter Studio V2 — Midnight Blue** directly inside the Teleprompter Studio header or in **General Settings**, without losing scripts, presets, themes, or settings.
 - **Pre-V2 Data Checkpoint:** On first V2 launch, `JsonStorageService.CreatePreV2BackupSnapshotIfNeeded()` automatically saves a backup copy of existing `settings.json`, `scripts.json`, `themes.json`, and `presets.json` in `%LocalAppData%\CueDesk\backups\pre-v2-checkpoint\`.
 

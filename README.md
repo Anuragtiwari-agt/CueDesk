@@ -40,16 +40,19 @@ Watch how **CueDesk** works when you are on a live **Microsoft Teams** or **Goog
 
 ---
 
-## Both Desktop Application Versions (Proper Naming & Downloads)
+## Releases & Downloads
 
-Both **V1 (Original)** and **V2 (Midnight Blue)** are preserved and distributed cleanly with semantic versioning:
+Official Windows x64 self-contained installers are published on [**GitHub Releases**](https://github.com/Anuragtiwari-agt/CueDesk/releases) — no separate `.NET` runtime installation is required.
 
-| Version | Release Tag | Git Branch | Installer Deliverable | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| **CueDesk V2 (Latest)** | [`v2.0.0`](https://github.com/Anuragtiwari-agt/CueDesk/releases/tag/v2.0.0) | [`main`](https://github.com/Anuragtiwari-agt/CueDesk/tree/main) / [`feature/teleprompter-studio-v2`](https://github.com/Anuragtiwari-agt/CueDesk/tree/feature/teleprompter-studio-v2) | **`CueDesk-v2.0.0-Setup.exe`** | **Teleprompter Studio V2 — Midnight Blue** (`#3987FF`, `#101827`, `#171C25`), 3-column Editor/Preview/4-Tab Appearance Studio, Quick Preset Cards, Bottom Control Bar, **plus built-in V1 fallback switcher**. |
-| **CueDesk V1 (Original)** | [`v1.0.0`](https://github.com/Anuragtiwari-agt/CueDesk/releases/tag/v1.0.0) | [`v1-original`](https://github.com/Anuragtiwari-agt/CueDesk/tree/v1-original) | **`CueDesk-v1.0.0-Setup.exe`** | Original dark charcoal CueDesk build with Theme Studio (10 built-in + custom themes), 7-category Teleprompter Studio V1, and Private Screen Mode. |
+| Release | Status | Installer Asset | Highlights |
+| :--- | :--- | :--- | :--- |
+| **[`v2.0.0` — CueDesk V2 (Midnight Blue)](https://github.com/Anuragtiwari-agt/CueDesk/releases/tag/v2.0.0)** | **Latest** | [`CueDesk-v2.0.0-Setup.exe`](https://github.com/Anuragtiwari-agt/CueDesk/releases/download/v2.0.0/CueDesk-v2.0.0-Setup.exe) | **Teleprompter Studio V2 — Midnight Blue** (`#3987FF`, `#101827`, `#171C25`), 3-column Editor / Live Preview / 4-Tab Appearance Studio (`Typography`, `Background`, `Window`, `Layout`), Quick Preset Cards, Full-Width Bottom Control Bar, and a **built-in V1/V2 runtime switcher** preserving V1. |
+| **[`v1.0.0` — CueDesk V1 (Original)](https://github.com/Anuragtiwari-agt/CueDesk/releases/tag/v1.0.0)** | Baseline | [`CueDesk-v1.0.0-Setup.exe`](https://github.com/Anuragtiwari-agt/CueDesk/releases/download/v1.0.0/CueDesk-v1.0.0-Setup.exe) | Original Midnight Dark CueDesk release featuring Theme Studio (10 built-in + custom themes), 7-category Teleprompter Studio V1, floating multi-monitor teleprompter, and Private Screen Mode (`WDA_EXCLUDEFROMCAPTURE`). |
 
-> Upgrading from V1 to V2 automatically creates a pre-V2 data backup snapshot in `%LocalAppData%\CueDesk\backups\pre-v2-checkpoint\` while keeping all scripts, themes, presets, and settings intact.
+### Release Notes & Upgrade Safety
+- **System Requirements:** Windows 10 Version 2004 (Build `19041+`) or Windows 11 (`x64`).
+- **Safe V1 → V2 Upgrade:** On first V2 launch, CueDesk automatically saves a backup snapshot of your existing `settings.json`, `scripts.json`, `themes.json`, and `presets.json` in `%LocalAppData%\CueDesk\backups\pre-v2-checkpoint\`, and lets you switch back to **Teleprompter Studio V1** at any time in-app.
+- **All Releases:** Browse release notes, SHA-256 checksums, and source archives on the [CueDesk Releases page](https://github.com/Anuragtiwari-agt/CueDesk/releases) (or jump straight to the [Latest Release](https://github.com/Anuragtiwari-agt/CueDesk/releases/latest)).
 
 ---
 
