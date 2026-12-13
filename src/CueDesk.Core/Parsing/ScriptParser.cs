@@ -9,7 +9,13 @@ public enum ScriptBlockType
     NumberedItem
 }
 
-public sealed record ScriptInlineSpan(string Text, bool IsBold, bool IsHighlighted);
+public sealed record ScriptInlineSpan(
+    string Text,
+    bool IsBold,
+    bool IsHighlighted,
+    bool IsItalic = false,
+    bool IsUnderline = false,
+    string? LinkUrl = null);
 
 public sealed record ScriptBlock(
     int Index,
@@ -121,6 +127,21 @@ public static class ScriptParser
     public static string BuildSectionSnippet(string sectionHeading) =>
         $"\n# {sectionHeading}\n- \n";
 
+    public static string BuildV2StandupTemplate() =>
+        """
+        # Yesterday
+        - Completed core feature delivery and verified **integration checks**.
+
+        # Today
+        - Refining the ==presentation walkthrough== and live demo flow.
+
+        # Blockers
+        - None currently; tracking ==staging sign-off== before EOD.
+
+        # Next Steps
+        - Share summary notes with stakeholders after the call.
+        """;
+
     private static bool TryParseNumberedPrefix(string line, out string marker, out string rest)
     {
         marker = string.Empty;
@@ -152,6 +173,8 @@ public static class ScriptParser
         var spans = new List<ScriptInlineSpan>();
         int i = 0;
         bool bold = false;
+        bool italic = false;
+        bool underline = false;
         bool highlight = false;
         var current = new System.Text.StringBuilder();
 
@@ -159,7 +182,7 @@ public static class ScriptParser
         {
             if (current.Length > 0)
             {
-                spans.Add(new ScriptInlineSpan(current.ToString(), bold, highlight));
+                spans.Add(new ScriptInlineSpan(current.ToString(), bold, highlight, italic, underline));
                 current.Clear();
             }
         }
@@ -174,12 +197,47 @@ public static class ScriptParser
                 continue;
             }
 
+            if (i + 1 < text.Length && text[i] == '_' && text[i + 1] == '_')
+            {
+                Flush();
+                underline = !underline;
+                i += 2;
+                continue;
+            }
+
             if (i + 1 < text.Length && text[i] == '=' && text[i + 1] == '=')
             {
                 Flush();
                 highlight = !highlight;
                 i += 2;
                 continue;
+            }
+
+            if (text[i] == '*' && (i + 1 >= text.Length || text[i + 1] != '*'))
+            {
+                Flush();
+                italic = !italic;
+                i += 1;
+                continue;
+            }
+
+            // Markdown-style link: [label](url)
+            if (text[i] == '[')
+            {
+                int closeBracket = text.IndexOf(']', i + 1);
+                if (closeBracket > i + 1 && closeBracket + 1 < text.Length && text[closeBracket + 1] == '(')
+                {
+                    int closeParen = text.IndexOf(')', closeBracket + 2);
+                    if (closeParen > closeBracket + 2)
+                    {
+                        Flush();
+                        string label = text[(i + 1)..closeBracket];
+                        string url = text[(closeBracket + 2)..closeParen];
+                        spans.Add(new ScriptInlineSpan(label, bold, highlight, italic, IsUnderline: true, LinkUrl: url));
+                        i = closeParen + 1;
+                        continue;
+                    }
+                }
             }
 
             current.Append(text[i]);

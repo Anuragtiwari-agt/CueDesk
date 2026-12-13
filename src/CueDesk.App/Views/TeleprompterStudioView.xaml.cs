@@ -212,6 +212,7 @@ public partial class TeleprompterStudioView : System.Windows.Controls.UserContro
     private void PrevSection_Click(object sender, RoutedEventArgs e) => Vm?.StudioPreviewEngine.JumpToPreviousSection();
     private void NextSection_Click(object sender, RoutedEventArgs e) => Vm?.StudioPreviewEngine.JumpToNextSection();
     private void TestReadingSpeed_Click(object sender, RoutedEventArgs e) => Vm?.StudioPreviewEngine.Restart(startAutomatically: true);
+    private void SwitchToV2_Click(object sender, RoutedEventArgs e) => Vm?.SetStudioVersion(TeleprompterStudioVersion.V2MidnightBlue);
 
     private void PickBackgroundImage_Click(object sender, RoutedEventArgs e)
     {

@@ -358,6 +358,19 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public bool IsSelectedPresetCustom => SelectedPreset is { IsBuiltIn: false };
+    public bool IsStudioV1Active => Settings.StudioVersion == TeleprompterStudioVersion.V1Original;
+    public bool IsStudioV2Active => Settings.StudioVersion == TeleprompterStudioVersion.V2MidnightBlue;
+
+    public void SetStudioVersion(TeleprompterStudioVersion version)
+    {
+        if (Settings.StudioVersion != version)
+        {
+            Settings.StudioVersion = version;
+            OnPropertyChanged(nameof(IsStudioV1Active));
+            OnPropertyChanged(nameof(IsStudioV2Active));
+            SaveSettings();
+        }
+    }
 
     public AppearanceSettings StudioAppearance
     {
@@ -564,7 +577,10 @@ public sealed class MainViewModel : ObservableObject
 
     public void LoadThemesAndPresets()
     {
+        _storage.CreatePreV2BackupSnapshotIfNeeded();
+
         AppThemes.Clear();
+        AppThemes.Add(BuiltInAppThemes.CreateMidnightBlueV2());
         foreach (var t in _storage.LoadThemes())
             AppThemes.Add(t);
 
@@ -704,6 +720,7 @@ public sealed class MainViewModel : ObservableObject
     public void ResetAllThemes()
     {
         AppThemes.Clear();
+        AppThemes.Add(BuiltInAppThemes.CreateMidnightBlueV2());
         foreach (var t in _storage.ResetThemesToDefaults())
             AppThemes.Add(t);
 
@@ -853,6 +870,30 @@ public sealed class MainViewModel : ObservableObject
         SaveSettings();
         OnPropertyChanged(nameof(ActivePresetSummary));
         return true;
+    }
+
+    public void RenamePreset(TeleprompterPreset preset, string newName)
+    {
+        if (preset.IsBuiltIn || string.IsNullOrWhiteSpace(newName)) return;
+        preset.Name = newName.Trim();
+        preset.UpdatedAt = DateTimeOffset.UtcNow;
+        _storage.SaveEditablePresets(TeleprompterPresets);
+        OnPropertyChanged(nameof(TeleprompterPresets));
+        OnPropertyChanged(nameof(ActivePresetSummary));
+        StudioStatusText = $"Renamed preset to \"{preset.Name}\"";
+    }
+
+    public void RestoreBuiltInPresets()
+    {
+        var restored = _storage.RestoreBuiltInPresetsKeepingCustom(TeleprompterPresets);
+        TeleprompterPresets.Clear();
+        foreach (var p in restored)
+            TeleprompterPresets.Add(p);
+
+        SelectedPreset = TeleprompterPresets.FirstOrDefault(p => p.Id == Settings.ActiveTeleprompterPresetId)
+                         ?? TeleprompterPresets.FirstOrDefault();
+        OnPropertyChanged(nameof(ActivePresetSummary));
+        StudioStatusText = "Restored built-in presets (custom presets preserved)";
     }
 
     // ---- Script CRUD & Existing Features ----

@@ -267,6 +267,33 @@ public static class BuiltInTeleprompterPresets
             }
         },
 
+        new TeleprompterPreset
+        {
+            Id = "tp-minimal-glass",
+            Name = "Minimal Glass",
+            Category = "Built-in Theme",
+            IsBuiltIn = true,
+            Description = "Ultra-clean translucent glass frame with crisp white typography and subtle border.",
+            Appearance = new AppearanceSettings
+            {
+                FontFamily = "Segoe UI Variable Text",
+                FontSize = 27,
+                TextColorHex = "#FFFFFF",
+                HighlightColorHex = "#3987FF",
+                CurrentParagraphColorHex = "#FFFFFF",
+                SecondaryTextColorHex = "#A6B0BF",
+                SentenceFocusColorHex = "#3987FF",
+                BackgroundMode = TeleprompterBackgroundMode.Transparent,
+                BackgroundColorHex = "#101827",
+                BackgroundOpacity = 0.62,
+                TextOpacity = 1.0,
+                EnableBackgroundBlur = true,
+                BorderColorHex = "#2A3952",
+                BorderThickness = 1,
+                CornerRadius = 18
+            }
+        },
+
         // Meeting Workflow Presets (editable/customizable copies or starter workflows)
         new TeleprompterPreset
         {

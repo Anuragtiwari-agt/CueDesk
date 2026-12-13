@@ -294,4 +294,25 @@ public static class BuiltInAppThemes
             ActiveStateColor = "#16382C"
         }
     ];
+
+    public static AppTheme CreateMidnightBlueV2() => new()
+    {
+        Id = "theme-v2-midnight-blue",
+        Name = "Midnight Blue V2",
+        IsBuiltIn = true,
+        Description = "CueDesk V2 signature midnight navy, deep charcoal, and #3987FF electric blue.",
+        PrimaryColor = "#3987FF",
+        SecondaryColor = "#1E2634",
+        AccentColor = "#3987FF",
+        BackgroundColor = "#101827",
+        SurfaceColor = "#151D2B",
+        CardBackgroundColor = "#171C25",
+        SidebarBackgroundColor = "#0D1422",
+        TextColor = "#FFFFFF",
+        SecondaryTextColor = "#A6B0BF",
+        BorderColor = "#243045",
+        ButtonColor = "#3987FF",
+        HoverColor = "#5599FF",
+        ActiveStateColor = "#1D2B44"
+    };
 }

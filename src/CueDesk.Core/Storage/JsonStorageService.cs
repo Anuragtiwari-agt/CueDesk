@@ -166,6 +166,45 @@ public sealed class JsonStorageService
         return defaults;
     }
 
+    /// <summary>
+    /// Creates an automatic pre-V2 backup snapshot of existing V1 files once without overwriting V1 data.
+    /// </summary>
+    public void CreatePreV2BackupSnapshotIfNeeded()
+    {
+        try
+        {
+            string checkpointDir = Path.Combine(BackupsDirectory, "pre-v2-checkpoint");
+            if (Directory.Exists(checkpointDir))
+                return;
+
+            Directory.CreateDirectory(checkpointDir);
+            foreach (var file in new[] { SettingsFilePath, ScriptsFilePath, ThemesFilePath, PresetsFilePath })
+            {
+                if (File.Exists(file))
+                {
+                    File.Copy(file, Path.Combine(checkpointDir, Path.GetFileName(file)), overwrite: false);
+                }
+            }
+        }
+        catch
+        {
+            // Non-fatal backup attempt
+        }
+    }
+
+    public List<TeleprompterPreset> RestoreBuiltInPresetsKeepingCustom(IEnumerable<TeleprompterPreset> existing)
+    {
+        var defaults = BuiltInTeleprompterPresets.CreateDefaults().ToList();
+        var customOnly = existing
+            .Where(p => !p.IsBuiltIn && !defaults.Any(d => d.Id == p.Id))
+            .ToList();
+        var combined = new List<TeleprompterPreset>();
+        combined.AddRange(defaults);
+        combined.AddRange(customOnly);
+        SaveEditablePresets(combined);
+        return combined;
+    }
+
     // ---- App Themes Persistence ----
 
     public List<AppTheme> LoadThemes()

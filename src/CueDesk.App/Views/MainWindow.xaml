@@ -8,8 +8,8 @@
         Icon="pack://application:,,,/CueDesk;component/Assets/cuedesk.ico"
         Width="1340"
         Height="850"
-        MinWidth="1040"
-        MinHeight="680"
+        MinWidth="960"
+        MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgCanvasBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}">
@@ -597,8 +597,11 @@
             <!-- 4. THEME STUDIO (DEDICATED INTERFACE) -->
             <views:ThemeStudioView Visibility="{Binding IsThemeStudioActive, Converter={StaticResource BoolToVis}}" />
 
-            <!-- 5. TELEPROMPTER STUDIO (DEDICATED 3-PANEL CUSTOMIZATION INTERFACE) -->
-            <views:TeleprompterStudioView Visibility="{Binding IsTeleprompterStudioActive, Converter={StaticResource BoolToVis}}" />
+            <!-- 5. TELEPROMPTER STUDIO (V1 PRESERVED + V2 MIDNIGHT BLUE SWITCHABLE) -->
+            <Grid Visibility="{Binding IsTeleprompterStudioActive, Converter={StaticResource BoolToVis}}">
+                <views:TeleprompterStudioView Visibility="{Binding IsStudioV1Active, Converter={StaticResource BoolToVis}}" />
+                <views:TeleprompterStudioV2View Visibility="{Binding IsStudioV2Active, Converter={StaticResource BoolToVis}}" />
+            </Grid>
 
             <!-- 6. APPEARANCE OVERVIEW & PRESET LAUNCHER -->
             <ScrollViewer Visibility="{Binding IsAppearanceActive, Converter={StaticResource BoolToVis}}"
@@ -752,6 +755,17 @@
                                     <CheckBox Content="Start minimized in system tray" IsChecked="{Binding Settings.General.StartMinimizedToTray}" Click="StartupCheck_Click" Margin="0,0,0,9" />
                                     <CheckBox Content="Auto-save script edits" IsChecked="{Binding Settings.General.AutoSaveEnabled}" Click="LiveConfigCheck_Click" Margin="0,0,0,9" />
                                     <CheckBox Content="Show branded splash screen on startup" IsChecked="{Binding Settings.General.ShowSplashScreen}" Click="LiveConfigCheck_Click" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="Teleprompter Studio Version" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBlock Text="Switch between V1 (Original) and V2 (Midnight Blue) without losing scripts, presets, or settings." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Content="V2 — Midnight Blue" IsChecked="{Binding IsStudioV2Active, Mode=OneWay}" Click="UseStudioV2_Click" Style="{StaticResource NavItemStyle}" Margin="0,0,8,0" />
+                                        <RadioButton Content="V1 — Original" IsChecked="{Binding IsStudioV1Active, Mode=OneWay}" Click="UseStudioV1_Click" Style="{StaticResource NavItemStyle}" />
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 

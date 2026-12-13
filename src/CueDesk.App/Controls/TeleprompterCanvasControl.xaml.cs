@@ -291,6 +291,12 @@ public partial class TeleprompterCanvasControl : System.Windows.Controls.UserCon
         _boundsDirty = true;
     }
 
+    public bool ShowBrandBadge
+    {
+        get => PreviewBrandBadge.Visibility == Visibility.Visible;
+        set => PreviewBrandBadge.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void PopulateBlockInlines(
         TextBlock tb,
         ScriptBlock block,
@@ -353,6 +359,12 @@ public partial class TeleprompterCanvasControl : System.Windows.Controls.UserCon
             };
             if (span.IsBold)
                 run.FontWeight = FontWeights.Bold;
+            if (span.IsItalic)
+                run.FontStyle = FontStyles.Italic;
+            if (span.IsUnderline)
+                run.TextDecorations = TextDecorations.Underline;
+            if (!string.IsNullOrEmpty(span.LinkUrl) && !isDimmed)
+                run.Foreground = highlightBrush;
             if (span.IsHighlighted && !isDimmed)
             {
                 run.Foreground = highlightBrush;
@@ -486,7 +498,15 @@ public partial class TeleprompterCanvasControl : System.Windows.Controls.UserCon
         if (_appearance.ShowCurrentSectionName && !string.IsNullOrWhiteSpace(engine.ActiveSectionTitle))
         {
             SectionHudBadge.Visibility = Visibility.Visible;
-            CurrentSectionText.Text = engine.ActiveSectionTitle;
+            string counterPrefix = _appearance.ShowSectionCounter && engine.TotalSectionsCount > 0
+                ? $"Section {Math.Max(1, engine.ActiveSectionNumber)}/{engine.TotalSectionsCount} · "
+                : string.Empty;
+            CurrentSectionText.Text = $"{counterPrefix}{engine.ActiveSectionTitle}";
+        }
+        else if (_appearance.ShowSectionCounter && engine.TotalSectionsCount > 0)
+        {
+            SectionHudBadge.Visibility = Visibility.Visible;
+            CurrentSectionText.Text = $"Section {Math.Max(1, engine.ActiveSectionNumber)}/{engine.TotalSectionsCount}";
         }
         else
         {

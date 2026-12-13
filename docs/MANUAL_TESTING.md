@@ -46,3 +46,11 @@
 - [ ] Test Reading Assistance toggles (current sentence highlight, current paragraph highlight, current line indicator, dim surrounding text, reading guide, section heading emphasis, progress bar, remaining time, current section name).
 - [ ] Test Scrolling options (reverse scrolling, acceleration, easing, section boundary pause) and `APPLY TO TELEPROMPTER` + Unsaved Draft indicator + `Discard`.
 - [ ] Run `Private Screen Mode -> Run Capture Test` after customizing opacity, blur, shadow, and corner radius to confirm `WDA_EXCLUDEFROMCAPTURE` remains active.
+
+## 8. Teleprompter Studio V2 (Midnight Blue) & Responsive Testing
+- [ ] Switch between `V2 — Midnight Blue` and `V1 — Original` via the Studio header dropdown and `General Settings`; verify both versions load cleanly and preserve scripts, presets, and settings.
+- [ ] Verify top tabs (`Editor & Preview`, `Themes`, `Presets`) switch without losing unsaved draft changes.
+- [ ] Test V2 Script Editor toolbar (`Bold`, `Italic`, `Underline`, `Bullets`, `Numbered`, `Align`, `Link`, `Undo`, `Redo`, `+ Yesterday`/`Today`/`Blockers`/`Next Steps`) and confirm rich formatting renders live in Preview and Floating Teleprompter.
+- [ ] Test right-column 4 tabs (`Typography`, `Background`, `Window`, `Layout`) and bottom full-width control bar (`Quick Presets`, `Speed`/`WPM`/`Cadence`, `Start`/`Pause`/`Restart`, `Private Screen Mode` pill).
+- [ ] Test Presets tab (`Presentation Mode`, `Daily Stand-up`, `Client Meeting`, `Focus Mode`, `Minimal Glass`, `Create Preset`, `Rename`, `Duplicate`, `Delete Custom`, `Restore Built-in Presets`).
+- [ ] Resize main window across `1280×720`, `1366×768`, `1600×900`, `1920×1080`, and `2560×1440` and verify zero overlapping or clipped controls.

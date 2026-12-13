@@ -25,7 +25,8 @@
 
                 <!-- Studio Title & Basic/Advanced Mode Switch -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Teleprompter Studio" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <TextBlock Text="Teleprompter Studio (V1)" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Content="Switch to V2" Click="SwitchToV2_Click" Style="{StaticResource ToolChipButtonStyle}" Margin="0,0,10,0" ToolTip="Switch to Teleprompter Studio V2 — Midnight Blue" />
                     <Border Background="{DynamicResource BgCanvasBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="3">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Basic"

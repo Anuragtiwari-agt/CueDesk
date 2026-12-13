@@ -305,6 +305,8 @@ public partial class MainWindow : Window
     private void GoToThemeStudio_Click(object sender, RoutedEventArgs e) => _vm.ActiveSection = AppSection.ThemeStudio;
     private void GoToTeleprompterStudio_Click(object sender, RoutedEventArgs e) => _vm.ActiveSection = AppSection.TeleprompterStudio;
     private void GoToPrivacy_Click(object sender, RoutedEventArgs e) => _vm.ActiveSection = AppSection.Privacy;
+    private void UseStudioV1_Click(object sender, RoutedEventArgs e) => _vm.SetStudioVersion(TeleprompterStudioVersion.V1Original);
+    private void UseStudioV2_Click(object sender, RoutedEventArgs e) => _vm.SetStudioVersion(TeleprompterStudioVersion.V2MidnightBlue);
 
     private void DashboardPresetCombo_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {

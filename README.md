@@ -24,6 +24,7 @@ CueDesk is a production-quality, local-first Windows desktop teleprompter built 
 ## Documentation
 
 - [Architecture & Technical Evaluation](docs/ARCHITECTURE.md)
+- [V1 vs. V2 Version Comparison](docs/VERSION_COMPARISON.md)
 - [Development Plan](docs/DEVELOPMENT_PLAN.md)
 - [Screen-Sharing Privacy & Compatibility](docs/PRIVACY_COMPATIBILITY.md)
 - [Manual Testing Checklist](docs/MANUAL_TESTING.md)

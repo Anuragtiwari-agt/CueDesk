@@ -58,6 +58,27 @@
                     Visibility="Collapsed"
                     IsHitTestVisible="False" />
 
+            <!-- Subtle CueDesk Micro-Branding Badge -->
+            <Border x:Name="PreviewBrandBadge"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="14,10,0,0"
+                    Background="#66101827"
+                    BorderBrush="#333987FF"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="7,3"
+                    Visibility="Collapsed"
+                    IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="pack://application:,,,/CueDesk;component/Assets/cuedesk-256.png"
+                           Width="13" Height="13"
+                           Margin="0,0,5,0"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="CueDesk" FontSize="10" FontWeight="SemiBold" Foreground="#A6B0BF" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
             <!-- Reading Assistance HUD (Current Section + Remaining Time + Progress Bar) -->
             <Grid x:Name="AssistanceHud"
                   VerticalAlignment="Bottom"

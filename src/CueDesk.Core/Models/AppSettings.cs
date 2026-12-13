@@ -68,14 +68,21 @@ public enum ReadingFocusAreaMode
     CompactFocus
 }
 
+public enum TeleprompterStudioVersion
+{
+    V1Original,
+    V2MidnightBlue
+}
+
 /// <summary>
 /// Complete persisted configuration for CueDesk.
 /// </summary>
 public sealed class AppSettings
 {
     public int SchemaVersion { get; set; } = 2;
+    public TeleprompterStudioVersion StudioVersion { get; set; } = TeleprompterStudioVersion.V2MidnightBlue;
     public string? LastSelectedScriptId { get; set; }
-    public string ActiveAppThemeId { get; set; } = "theme-midnight-dark";
+    public string ActiveAppThemeId { get; set; } = "theme-v2-midnight-blue";
     public string? ActiveTeleprompterPresetId { get; set; } = "tp-midnight-glass";
     public bool IsStudioAdvancedMode { get; set; } = false;
     public DateTimeOffset LastUpdatedAt { get; set; } = DateTimeOffset.UtcNow;
@@ -171,6 +178,7 @@ public sealed class AppearanceSettings
     public bool ShowProgressIndicator { get; set; } = true;
     public bool ShowRemainingTime { get; set; } = true;
     public bool ShowCurrentSectionName { get; set; } = true;
+    public bool ShowSectionCounter { get; set; } = true;
     public ReadingFocusAreaMode ReadingFocusArea { get; set; } = ReadingFocusAreaMode.FullViewport;
 
     public void ValidateAndClamp()

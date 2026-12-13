@@ -28,6 +28,7 @@ public sealed record BlockLayoutInfo(
 public sealed class TeleprompterEngine
 {
     private readonly List<BlockLayoutInfo> _blocks = [];
+    private readonly List<(int SectionNumber, string SectionTitle)> _blockSections = [];
     private double _scrollOffset;
     private double _maxOffset;
     private double _viewportHeight = 360;
@@ -48,6 +49,8 @@ public sealed class TeleprompterEngine
     public int ActiveBlockIndex { get; private set; } = -1;
     public double ActiveBlockProgress { get; private set; } = 0.0;
     public string ActiveSectionTitle { get; private set; } = string.Empty;
+    public int ActiveSectionNumber { get; private set; }
+    public int TotalSectionsCount { get; private set; }
     public double ProgressFraction => _maxOffset <= 0.001 ? 0 : Math.Clamp(_scrollOffset / _maxOffset, 0, 1);
 
     public ScrollSettings Settings { get; private set; } = new();
@@ -68,6 +71,23 @@ public sealed class TeleprompterEngine
     {
         _blocks.Clear();
         _blocks.AddRange(blocks);
+        _blockSections.Clear();
+
+        int secCount = 0;
+        string secTitle = string.Empty;
+        for (int i = 0; i < _blocks.Count; i++)
+        {
+            var b = _blocks[i];
+            if (b.IsSectionHeader)
+            {
+                secCount++;
+                if (!string.IsNullOrWhiteSpace(b.SectionTitle))
+                    secTitle = b.SectionTitle;
+            }
+            _blockSections.Add((secCount, secTitle));
+        }
+        TotalSectionsCount = secCount;
+
         _viewportHeight = Math.Max(80, viewportHeight);
         _lineHeight = Math.Max(14, estimatedLineHeight);
         _maxOffset = Math.Max(0, contentHeight - _viewportHeight * 0.45);
@@ -369,41 +389,43 @@ public sealed class TeleprompterEngine
             ActiveBlockIndex = -1;
             ActiveBlockProgress = 0;
             ActiveSectionTitle = string.Empty;
+            ActiveSectionNumber = 0;
             return;
         }
 
         double focalY = GetFocalLineY();
-        int match = 0;
-        double matchTop = _blocks[0].Top;
-        double matchBottom = _blocks[0].Bottom;
-        string currentSection = string.Empty;
 
-        for (int i = 0; i < _blocks.Count; i++)
+        // Binary search for the last block whose Top <= focalY
+        int lo = 0;
+        int hi = _blocks.Count - 1;
+        int pos = 0;
+        while (lo <= hi)
         {
-            var block = _blocks[i];
-            if (block.IsSectionHeader && block.Top <= focalY + 12 && !string.IsNullOrWhiteSpace(block.SectionTitle))
-                currentSection = block.SectionTitle;
-
-            if (focalY >= block.Top && focalY <= block.Bottom)
+            int mid = lo + ((hi - lo) >> 1);
+            if (_blocks[mid].Top <= focalY)
             {
-                match = block.BlockIndex;
-                matchTop = block.Top;
-                matchBottom = block.Bottom;
-                break;
+                pos = mid;
+                lo = mid + 1;
             }
-
-            if (block.Top <= focalY)
+            else
             {
-                match = block.BlockIndex;
-                matchTop = block.Top;
-                matchBottom = block.Bottom;
+                hi = mid - 1;
             }
         }
 
-        ActiveBlockIndex = match;
-        double span = Math.Max(1.0, matchBottom - matchTop);
-        ActiveBlockProgress = Math.Clamp((focalY - matchTop) / span, 0.0, 1.0);
-        ActiveSectionTitle = currentSection;
+        var matchBlock = _blocks[pos];
+        ActiveBlockIndex = matchBlock.BlockIndex;
+        double span = Math.Max(1.0, matchBlock.Bottom - matchBlock.Top);
+        ActiveBlockProgress = Math.Clamp((focalY - matchBlock.Top) / span, 0.0, 1.0);
+
+        // If focal line is just within 12px above the next section header, report that section
+        int secIdx = pos;
+        if (pos + 1 < _blocks.Count && _blocks[pos + 1].IsSectionHeader && _blocks[pos + 1].Top <= focalY + 12)
+            secIdx = pos + 1;
+
+        var sec = _blockSections[secIdx];
+        ActiveSectionNumber = sec.SectionNumber;
+        ActiveSectionTitle = sec.SectionTitle;
     }
 
     private void SetState(TeleprompterState next)
